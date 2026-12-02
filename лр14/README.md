@@ -70,8 +70,9 @@
 **Пример входных данных для LCS:** Строка X: "ABCBDAB", Строка Y: "BDCABA".
 
 ### Листинг программы
-```
-cpp
+
+```cpp
+
 #include <iostream>
 #include <vector>
 #include <string>
