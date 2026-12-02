@@ -105,8 +105,8 @@ public:
         vector<int> dist(V, INT_MAX); // dist[i] = кратчайшее расстояние от start до i. Изначально везде "бесконечность".
         vector<bool> visited(V, false); // visited[i] = true, если мы уже обработали эту вершину
 
-        prev.assign(V, -1); // Массив "предков". prev[i] = из какой вершины мы пришли в i. Пока везде -1.
-        dist[start] = 0; // До старта расстояние 0
+        prev.assign(V, -1); // Массив "предков". prev[i] = из какой вершины пришли в i.
+        dist[start] = 0;
 
         // должны обработать все V вершин.
         for (int i = 0; i < V - 1; i++) {
@@ -185,8 +185,8 @@ public:
     int findCenter() {
         vector<vector<int>> dist = floyd(); // Сначала считаем все расстояния
         
-        int minEcc = INT_MAX; // Тут будем хранить лучший (минимальный) "эксцентриситет"
-        int center = -1;      // Тут номер вершины-центра
+        int minEcc = INT_MAX; // минимальный
+        int center = -1;      // номер вершины-центра
 
         for (int i = 0; i < V; i++) {
             int maxDist = 0; // Ищем самую дальнюю вершину от i
@@ -194,7 +194,7 @@ public:
                 if (dist[i][j] != INT_MAX) maxDist = max(maxDist, dist[i][j]);
             }
 
-            // Если от i до самой дальней вершины расстояние меньше, чем у прошлого кандидата...
+            // Если от i до самой дальней вершины расстояние меньше, чем у прошлого кандидата
             if (maxDist < minEcc) {
                 minEcc = maxDist; // запоминаем этот лучший результат
                 center = i;       // делаем i новым центром
@@ -219,7 +219,7 @@ int main() {
     vector<int> prev;
     vector<int> dist = g.dijkstra(0, prev); // Ищем пути от вершины 0
     
-    cout << "Кратчайший путь от 0 до 4: " << dist[4] << "\n"; // Печатаем расстояние
+    cout << "Кратчайший путь от 0 до 4: " << dist[4] << "\n"; 
     cout << "Маршрут: ";
     vector<int> path = g.getPath(0, 4, prev); // Восстанавливаем и печатаем путь
     for (int v : path) cout << v << " ";
@@ -256,7 +256,6 @@ int main() {
         t2 = chrono::high_resolution_clock::now();
         long long fTime = chrono::duration_cast<chrono::microseconds>(t2 - t1).count();
 
-        // Выводим результат в таблицу
         cout << N << "\t" << dTime << "\t\t" << fTime << "\n";
     }
     return 0;
