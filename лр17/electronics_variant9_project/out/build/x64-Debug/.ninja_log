@@ -1,0 +1,8 @@
+# ninja log v6
+88	3083	8180226803452873	CMakeFiles/electronics_app.dir/src/Electronics.cpp.obj	da934078194fb4b0
+107	3323	8180226803638420	CMakeFiles/electronics_app.dir/src/Laptop.cpp.obj	3a5eafddab2ac28
+67	3383	8180226803241792	CMakeFiles/electronics_app.dir/src/main.cpp.obj	a0e7ab6af3538a9b
+232	3411	8180226804888499	CMakeFiles/electronics_app.dir/src/Tablet.cpp.obj	a8917ed7c9d0e0e9
+220	3434	8180226804763165	CMakeFiles/electronics_app.dir/src/Smartphone.cpp.obj	ed97f3d0efd906e6
+247	3551	8180226805034056	CMakeFiles/electronics_app.dir/src/ElectronicsManager.cpp.obj	a778eec36ec094e5
+3552	4467	8180226838092922	electronics_app.exe	7bb1a1551415783e
