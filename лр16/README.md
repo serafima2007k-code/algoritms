@@ -79,32 +79,209 @@
 
 ### Листинг программы
 
-![Рисунок 1 – код программы](images/1.jpg)
+```cpp
+include <iostream>                 
+#include <vector>                  
+#include <string>                   
+#include <fstream>                 
+#include <memory>                   
 
-*Рисунок 1 – код программы*
+using namespace std;               
 
-![Рисунок 2 – код программы (продолжение)](images/2.jpg)
+class PricingStrategy {            // Абстрактный базовый класс стратегии ценообразования
+public:
+    virtual ~PricingStrategy() = default;                  // Виртуальный деструктор (правильное удаление наследников)
+    virtual double calculatePrice(double basePrice) const = 0;  // Чисто виртуальный метод: считает цену от базовой
+};
 
-*Рисунок 2 – код программы (продолжение)*
+class NoDiscount : public PricingStrategy {                // Стратегия "без скидки"
+public:
+    double calculatePrice(double basePrice) const override { return basePrice; }  // Возвращает базовую цену
+};
 
-![Рисунок 3 – код программы (продолжение)](images/3.jpg)
+class StudentDiscount : public PricingStrategy {           // Стратегия "студенческая скидка"
+public:
+    double calculatePrice(double basePrice) const override { return basePrice * 0.5; }  // 50% от базовой цены
+};
 
-*Рисунок 3 – код программы (продолжение)*
+class VIPDiscount : public PricingStrategy {               // Стратегия "VIP"
+public:
+    double calculatePrice(double basePrice) const override { return basePrice * 1.2; }  // +20% к базовой цене
+};
 
-![Рисунок 4 – код программы (продолжение)](images/4.jpg)
+class Ticket {                                             // Базовый класс билета
+protected:
+    string movie;                                          // Название фильма
+    string hall;                                           // Название/номер зала
+    int row, seat;                                         // Ряд и место
+    double basePrice;                                      // Базовая цена билета
+    shared_ptr<PricingStrategy> pricing;                   // Умный указатель на стратегию ценообразования
 
-*Рисунок 4 – код программы (продолжение)*
+public:
+    Ticket(string m, string h, int r, int s, double base)  // Конструктор билета
+        : movie(m), hall(h), row(r), seat(s), basePrice(base) {  // Инициализируем поля
+    }
+
+    virtual ~Ticket() {}                                   // Виртуальный деструктор
+
+    virtual string getType() const = 0;                    // Чисто виртуальный метод: тип билета (переопределяют наследники)
+
+    double getFinalPrice() const {                         // Считает итоговую цену
+        return pricing ? pricing->calculatePrice(basePrice) : basePrice;  // Если стратегия есть — применяем, иначе базовая цена
+    }
+
+    void setStrategy(shared_ptr<PricingStrategy> p) { pricing = p; }  // Устанавливает стратегию ценообразования
+
+    virtual void showInfo() const {                        // Выводит информацию о билете
+        cout << "[" << getType() << "] Фильм: " << movie   // Тип билета
+            << " | Зал: " << hall                           // Зал
+            << " | Место: " << row << "-" << seat           // Ряд-место
+            << " | Цена: " << getFinalPrice() << " руб.\n"; // Итоговая цена
+    }
+
+    virtual string serialize() const {                     // Превращает билет в строку для сохранения в файл
+        return getType() + " " + movie + " " + hall + " " +  // Тип, фильм, зал
+            to_string(row) + " " + to_string(seat) + " " + to_string(basePrice);  // Ряд, место, базовая цена
+    }
+};
+
+class StandardTicket : public Ticket {                     // Обычный билет
+public:
+    StandardTicket(string m, string h, int r, int s, double base)  // Конструктор
+        : Ticket(m, h, r, s, base) {                       // Вызываем конструктор базового класса
+        setStrategy(make_shared<NoDiscount>());            // Устанавливаем стратегию "без скидки"
+    }
+    string getType() const override { return "Standard"; }  // Тип билета — "Standard"
+};
+
+class StudentTicket : public Ticket {                      // Студенческий билет
+public:
+    StudentTicket(string m, string h, int r, int s, double base)   // Конструктор
+        : Ticket(m, h, r, s, base) {                       // Конструктор базового класса
+        setStrategy(make_shared<StudentDiscount>());       // Устанавливаем студенческую скидку
+    }
+    string getType() const override { return "Student"; }  // Тип билета — "Student"
+};
+
+class VIPTicket : public Ticket {                          // VIP-билет
+public:
+    VIPTicket(string m, string h, int r, int s, double base)       // Конструктор
+        : Ticket(m, h, r, s, base) {                       // Конструктор базового класса
+        setStrategy(make_shared<VIPDiscount>());           // Устанавливаем VIP-наценку
+    }
+    string getType() const override { return "VIP"; }      // Тип билета — "VIP"
+};
+
+class CinemaSystem {                                       // Класс системы управления кинотеатром
+private:
+    vector<shared_ptr<Ticket>> tickets;                    // Список всех проданных билетов (умные указатели)
+
+public:
+    void addTicket(shared_ptr<Ticket> t) {                 // Добавить билет в список
+        tickets.push_back(t);                              // Кладём билет в вектор
+        cout << "Билет успешно добавлен!\n";               // Сообщение об успехе
+    }
+
+    void showAll() const {                                 // Показать все билеты
+        if (tickets.empty()) { cout << "Список билетов пуст.\n"; return; }  // Если пусто — сообщаем и выходим
+        cout << "\n--- ПРОДАЖИ БИЛЕТОВ ---\n";             // Заголовок
+        for (const auto& t : tickets) t->showInfo();       // Для каждого билета выводим информацию
+    }
+
+    void saveToFile(const string& filename) const {        // Сохранить все билеты в файл
+        ofstream out(filename);                            // Открываем файл на запись
+        if (!out) { cout << "Ошибка открытия файла!\n"; return; }  // Если не открылся — ошибка
+        for (const auto& t : tickets) out << t->serialize() << "\n";  // Пишем каждый билет строкой
+        cout << "Данные сохранены в " << filename << "\n"; // Сообщение об успехе
+    }
+
+    void loadFromFile(const string& filename) {            // Загрузить билеты из файла
+        ifstream in(filename);                             // Открываем файл на чтение
+        if (!in) { cout << "Ошибка чтения файла!\n"; return; }  // Если не открылся — ошибка
+
+        tickets.clear();                                   // Очищаем текущий список билетов
+        string type, movie, hall;                          // Переменные для типа, фильма, зала
+        int row, seat;                                     // Переменные для ряда и места
+        double basePrice;                                  // Переменная для базовой цены
+
+        while (in >> type >> movie >> hall >> row >> seat >> basePrice) {  // Читаем строку за строкой
+            if (type == "Standard") tickets.push_back(make_shared<StandardTicket>(movie, hall, row, seat, basePrice));  // Создаём обычный билет
+            else if (type == "Student") tickets.push_back(make_shared<StudentTicket>(movie, hall, row, seat, basePrice));  // Создаём студенческий
+            else if (type == "VIP") tickets.push_back(make_shared<VIPTicket>(movie, hall, row, seat, basePrice));  // Создаём VIP
+        }
+        cout << "Данные загружены из " << filename << "\n";  // Сообщение об успехе
+    }
+};
+
+
+int main() {                                               
+    setlocale(LC_ALL, "ru");                               
+    CinemaSystem cinema;                                   // Создаём объект системы кинотеатра
+    int choice;                                            // Переменная для выбора пункта меню
+
+    do {                                                   // Цикл меню (повторяется, пока не выберут 0)
+        cout << "\n=== СИСТЕМА УПРАВЛЕНИЯ КИНОТЕАТРОМ ===\n";  
+        cout << "1. Продать стандартный билет (300 руб.)\n";   
+        cout << "2. Продать студенческий билет (скидка 50%)\n"; 
+        cout << "3. Продать VIP билет (+20% к цене)\n";        
+        cout << "4. Показать все проданные билеты\n";          
+        cout << "5. Сохранить в файл\n";                       
+        cout << "6. Загрузить из файла\n";                     
+        cout << "0. Выход\n";                                  
+        cout << "Выбор: ";                                     
+        cin >> choice;                                         
+
+        string movie, hall;                                // Переменные для фильма и зала
+        int row, seat;                                     // Переменные для ряда и места
+
+        switch (choice) {                                 
+        case 1:                                            
+            cout << "Фильм: "; cin >> movie;               
+            cout << "Зал: "; cin >> hall;                  
+            cout << "Ряд: "; cin >> row;                   
+            cout << "Место: "; cin >> seat;                
+            cinema.addTicket(make_shared<StandardTicket>(movie, hall, row, seat, 300.0));  // Создаём и добавляем билет
+            break;
+        case 2:                                            
+            cout << "Фильм: "; cin >> movie;               
+            cout << "Зал: "; cin >> hall;                  
+            cout << "Ряд: "; cin >> row;                   
+            cout << "Место: "; cin >> seat;                
+            cinema.addTicket(make_shared<StudentTicket>(movie, hall, row, seat, 300.0));  // Создаём и добавляем студенческий билет
+            break;
+        case 3:                                            
+            cout << "Фильм: "; cin >> movie;               
+            cout << "Зал: "; cin >> hall;                 
+            cout << "Ряд: "; cin >> row;                   
+            cout << "Место: "; cin >> seat;               
+            cinema.addTicket(make_shared<VIPTicket>(movie, hall, row, seat, 300.0));  // Создаём и добавляем VIP билет
+            break;
+        case 4: cinema.showAll(); break;                   // Показать все билеты
+        case 5: cinema.saveToFile("tickets.txt"); break;   
+        case 6: cinema.loadFromFile("tickets.txt"); break; 
+        case 0: cout << "Выход...\n"; break;               
+        default: cout << "Неверный выбор!\n";              
+        }
+    } while (choice != 0);                                 // Повторяем, пока не выбран 0
+
+    return 0;                                              
+}
+```
 
 
 ### Результат работы программы
 
+
 ![Рисунок 18 – результат программы](images/5.jpg)
+
 
 *Рисунок 18 – результат программы*
 
 ### Диаграмма классов UML
 
+
 ![Рисунок 19 – диаграмма классов UML](images/6.jpg)
+
 
 *Рисунок 19 – диаграмма классов UML*
 
