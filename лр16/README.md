@@ -130,10 +130,10 @@ public:
     void setStrategy(shared_ptr<PricingStrategy> p) { pricing = p; }  // Устанавливает стратегию ценообразования
 
     virtual void showInfo() const {                        // Выводит информацию о билете
-        cout << "[" << getType() << "] Фильм: " << movie   // Тип билета
-            << " | Зал: " << hall                           // Зал
-            << " | Место: " << row << "-" << seat           // Ряд-место
-            << " | Цена: " << getFinalPrice() << " руб.\n"; // Итоговая цена
+        cout << "[" << getType() << "] Фильм: " << movie   
+            << " | Зал: " << hall                          
+            << " | Место: " << row << "-" << seat          
+            << " | Цена: " << getFinalPrice() << " руб.\n"; 
     }
 
     virtual string serialize() const {                     // Превращает билет в строку для сохранения в файл
@@ -144,7 +144,7 @@ public:
 
 class StandardTicket : public Ticket {                     // Обычный билет
 public:
-    StandardTicket(string m, string h, int r, int s, double base)  // Конструктор
+    StandardTicket(string m, string h, int r, int s, double base)  
         : Ticket(m, h, r, s, base) {                       // Вызываем конструктор базового класса
         setStrategy(make_shared<NoDiscount>());            // Устанавливаем стратегию "без скидки"
     }
@@ -153,7 +153,7 @@ public:
 
 class StudentTicket : public Ticket {                      // Студенческий билет
 public:
-    StudentTicket(string m, string h, int r, int s, double base)   // Конструктор
+    StudentTicket(string m, string h, int r, int s, double base)   
         : Ticket(m, h, r, s, base) {                       // Конструктор базового класса
         setStrategy(make_shared<StudentDiscount>());       // Устанавливаем студенческую скидку
     }
@@ -176,25 +176,25 @@ private:
 public:
     void addTicket(shared_ptr<Ticket> t) {                 // Добавить билет в список
         tickets.push_back(t);                              // Кладём билет в вектор
-        cout << "Билет успешно добавлен!\n";               // Сообщение об успехе
+        cout << "Билет успешно добавлен!\n";               
     }
 
     void showAll() const {                                 // Показать все билеты
-        if (tickets.empty()) { cout << "Список билетов пуст.\n"; return; }  // Если пусто — сообщаем и выходим
-        cout << "\n--- ПРОДАЖИ БИЛЕТОВ ---\n";             // Заголовок
+        if (tickets.empty()) { cout << "Список билетов пуст.\n"; return; }  
+        cout << "\n--- ПРОДАЖИ БИЛЕТОВ ---\n";         
         for (const auto& t : tickets) t->showInfo();       // Для каждого билета выводим информацию
     }
 
     void saveToFile(const string& filename) const {        // Сохранить все билеты в файл
         ofstream out(filename);                            // Открываем файл на запись
-        if (!out) { cout << "Ошибка открытия файла!\n"; return; }  // Если не открылся — ошибка
+        if (!out) { cout << "Ошибка открытия файла!\n"; return; }  
         for (const auto& t : tickets) out << t->serialize() << "\n";  // Пишем каждый билет строкой
-        cout << "Данные сохранены в " << filename << "\n"; // Сообщение об успехе
+        cout << "Данные сохранены в " << filename << "\n"; 
     }
 
     void loadFromFile(const string& filename) {            // Загрузить билеты из файла
         ifstream in(filename);                             // Открываем файл на чтение
-        if (!in) { cout << "Ошибка чтения файла!\n"; return; }  // Если не открылся — ошибка
+        if (!in) { cout << "Ошибка чтения файла!\n"; return; }  
 
         tickets.clear();                                   // Очищаем текущий список билетов
         string type, movie, hall;                          // Переменные для типа, фильма, зала
@@ -206,7 +206,7 @@ public:
             else if (type == "Student") tickets.push_back(make_shared<StudentTicket>(movie, hall, row, seat, basePrice));  // Создаём студенческий
             else if (type == "VIP") tickets.push_back(make_shared<VIPTicket>(movie, hall, row, seat, basePrice));  // Создаём VIP
         }
-        cout << "Данные загружены из " << filename << "\n";  // Сообщение об успехе
+        cout << "Данные загружены из " << filename << "\n"; 
     }
 };
 
